@@ -8,15 +8,11 @@
 
 #import <Foundation/Foundation.h>
 
-//NSString *const CSERVER = @"127.0.0.1";
-//NSString *const CUSERID = @"userID";
-//NSString *const CPASSWORD = @"passWord";
+#import "ConnectionConfiguration.h"
 #define USERID @"userId"
-#define PASSWORD @"passWord"
-#define SERVER @"123.57.191.21"
-#define HOSTNAME @"123.57.192.21"
-//#define SERVER @"127.0.0.1"
-//#define SERVER @"www.test.com"
+#define PASSWORD @"passWord" // legacy storage key, removed on launch
+#define SERVER [ConnectionConfiguration domain]
+#define HOSTNAME [ConnectionConfiguration domain]
 
 @interface Static : NSObject
 

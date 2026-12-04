@@ -99,11 +99,6 @@
     
 //    AppDelegate * appDelegate = [self appDelegate];
     
-    NSString * strSelf = @"You";
-    NSPredicate * predicate = [NSPredicate predicateWithFormat:@"(strFromUsername contains %@ && strToUsername contains %@) ||strFromUsername contains %@",strSelf,self.title,self.title];
-    
-    
-    [self.messages filterUsingPredicate:predicate];
     return self.messages.count;
 }
 -(CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath
@@ -128,11 +123,6 @@
 
 -(UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath{
 //    AppDelegate * appDelegate = [self appDelegate];
-    NSString * strSelf = @"You";
-    NSPredicate * predicate = [NSPredicate predicateWithFormat:@"(strFromUsername contains %@ && strToUsername contains %@) ||strFromUsername contains %@",strSelf,self.title,self.title];
-    
-    [self.messages filterUsingPredicate:predicate];
-
     Message *mes = [self.messages objectAtIndex:indexPath.row];
     
     CGSize textSize = {260.0 ,10000.0};
@@ -201,14 +191,14 @@
     
 }
 
--(void)passMessage{
-    AppDelegate * appDelegate = [self appDelegate];
-//    self.messages = [NSMutableArray arrayWithArray:appDelegate.messages];
-    if(self.messages && [appDelegate.messages lastObject]){
-        [self.messages addObject:[appDelegate.messages lastObject]];
-    }
+- (void)passMessage {
+    Message *message = [[self appDelegate].messages lastObject];
+    BOOL outgoing = [message.strFromUsername isEqualToString:@"You"] && [message.strToUsername isEqualToString:self.chatUser];
+    BOOL incoming = [message.strFromUsername isEqualToString:self.chatUser];
+    if (message && (outgoing || incoming) && ![self.messages containsObject:message]) [self.messages addObject:message];
     [self.tableView reloadData];
 }
+- (void)dealloc { [[NSNotificationCenter defaultCenter] removeObserver:self]; }
 
 -(AppDelegate *)appDelegate{
     return (AppDelegate*)[[UIApplication sharedApplication] delegate];
@@ -225,7 +215,7 @@
     //本地输入框中的信息
     NSString *message = self.textField.text;
     
-    if (message.length > 0) {
+    if (message.length > 0 && [[self xmppStream] isAuthenticated]) {
         
         //XMPPFramework主要是通过KissXML来生成XML文件
         //生成<body>文档
@@ -301,6 +291,7 @@
     [request setEntity:entity];
     NSPredicate* pred = [NSPredicate predicateWithFormat:@"name == %@",self.title];
     [request setPredicate:pred];
+    request.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"time" ascending:YES]];
     NSError* error = nil;
     NSMutableArray * messs = [[self.appDelegate.managedObjectContext executeFetchRequest:request error:&error] mutableCopy];
     ChatMessages * oc;
@@ -320,7 +311,7 @@
         }
         mess.strTime = oc.strTime;
         [self.messages addObject:mess];
-        NSLog(@"%@",self.messages);
+
         
     }
     [self.tableView reloadData];

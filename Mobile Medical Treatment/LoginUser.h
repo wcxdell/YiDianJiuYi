@@ -8,8 +8,8 @@
 
 #import <Foundation/Foundation.h>
 
-static NSString * userName;
-static NSString * jid;
+
+
 
 @interface LoginUser : NSObject
 +(NSString*) userName;

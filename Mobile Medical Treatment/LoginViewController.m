@@ -40,6 +40,8 @@
     
     UIImageView *passwordImageView = [[UIImageView alloc]initWithImage:[UIImage imageNamed:@"psw1.png"]];
     passwordImageView.frame = CGRectMake(0, 0, 30, 30);
+    self.passwordTextField.secureTextEntry = YES;
+    self.passwordTextField.autocorrectionType = UITextAutocorrectionTypeNo;
     self.passwordTextField.leftView = passwordImageView;
     self.passwordTextField.leftViewMode = UITextFieldViewModeAlways;
     
@@ -53,6 +55,7 @@
 
 - (void)viewWillAppear:(BOOL)animated
 {
+    [super viewWillAppear:animated];
     self.navigationController.navigationBarHidden = YES;
     
 }
@@ -100,26 +103,9 @@
     [self.navigationController pushViewController:registViewController animated:YES];
 }
 - (IBAction)login:(id)sender {
-    AppDelegate * appDelegate = [self appDelegate];
-//        if(![self.accountTextField.text isEqualToString:@""] && ![self.passwordTextField.text isEqualToString:@""]){
-//            [[NSUserDefaults standardUserDefaults]setObject:self.accountTextField.text forKey:USERID];
-//            [[NSUserDefaults standardUserDefaults]setObject:self.passwordTextField.text forKey:PASSWORD];
-//        [appDelegate connect];
-//
-//        }else{
-//            UIAlertView* alert = [[UIAlertView alloc]initWithTitle:@"请输入用户名和密码" message:nil delegate:nil cancelButtonTitle:@"OK" otherButtonTitles:nil, nil];
-//            [alert show];
-//        }
-    [[NSUserDefaults standardUserDefaults]setObject:@"wcx_d" forKey:USERID];
-                [[NSUserDefaults standardUserDefaults]setObject:@"123456" forKey:PASSWORD];
-//    [[NSUserDefaults standardUserDefaults]setObject:@"1" forKey:USERID];
-//                    [[NSUserDefaults standardUserDefaults]setObject:@"1" forKey:PASSWORD];
-            [appDelegate connect];
+    [self.view endEditing:YES];
+    NSString *secret = self.passwordTextField.text;
+    self.passwordTextField.text = nil;
+    [[self appDelegate] connectWithAccount:self.accountTextField.text password:secret];
 }
-
-
-
-
-
-
 @end

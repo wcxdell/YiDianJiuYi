@@ -34,7 +34,8 @@
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     
-    xmppRoster.autoAcceptKnownPresenceSubscriptionRequests = NO;
+    [[NSUserDefaults standardUserDefaults] removeObjectForKey:PASSWORD];
+    if (!self.window) self.window = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
     // Override point for customization after application launch.
     LoginViewController *loginViewController = [[LoginViewController alloc]initWithNibName:@"LoginViewController" bundle:nil];
     self.navigationController = [[UINavigationController alloc]initWithRootViewController:loginViewController];
@@ -118,6 +119,7 @@
 - (void)loginSuccessfulCompleteBlock:(void (^) (void))block
 {
     [self fillViews:0];
+    if (block) block();
 }
 
 - (void)fillViews:(NSInteger)i
@@ -181,8 +183,9 @@
 
 -(void)setupStream
 {
+    if (xmppStream) return;
     xmppStream = [[XMPPStream alloc]init];
-    NSLog(@"%@",xmppStream);
+    xmppStream.startTLSPolicy = XMPPStreamStartTLSPolicyRequired;
     [xmppStream addDelegate:self delegateQueue:dispatch_get_main_queue()];
     if(xmppRosterCoreDataStorage){
         xmppRoster = [[XMPPRoster alloc] initWithRosterStorage:xmppRosterCoreDataStorage];
@@ -190,7 +193,7 @@
         xmppRosterCoreDataStorage = [[XMPPRosterCoreDataStorage alloc]init];
         xmppRoster = [[XMPPRoster alloc] initWithRosterStorage:xmppRosterCoreDataStorage];
     }
-//    [xmppRoster fetchRoster];
+    xmppRoster.autoAcceptKnownPresenceSubscriptionRequests = NO;
     
 }
 
@@ -204,61 +207,52 @@
     [[self xmppStream] sendElement:presence];
 }
 
-- (BOOL)connect{
-    
+- (BOOL)connect {
+    // A new explicit login is required; passwords are never read from preferences.
+    return NO;
+}
+- (BOOL)connectWithAccount:(NSString *)account password:(NSString *)secret {
     [self setupStream];
-    
-    
-        NSString *jabberID = [[NSUserDefaults standardUserDefaults] stringForKey:USERID];
-    [LoginUser setUserName:jabberID];
-    jabberID = [NSString stringWithFormat:@"%@@%@",jabberID,SERVER];
-    [LoginUser setJid:jabberID];
-        NSString *myPassword = [[NSUserDefaults standardUserDefaults] stringForKey:PASSWORD];
-    
-    
-    if (![xmppStream isDisconnected]) {
-        return YES;
-    }
-//    jabberID = [NSString stringWithFormat:@"%@/wcxdell",jabberID];
-    [xmppStream setMyJID:[XMPPJID jidWithString:jabberID]];
-    [xmppStream setHostName:SERVER];
-//    [xmppStream setHostPort:5222];
-    password = myPassword;
-    
-    NSError *error = nil;
-    if (![xmppStream connectWithTimeout:XMPPStreamTimeoutNone error:&error])
-    {
-        UIAlertView *alertView = [[UIAlertView alloc] initWithTitle:@"Error"
-                                                            message:[NSString stringWithFormat:@"Can't connect to server %@", [error localizedDescription]]
-                                                           delegate:nil
-                                                  cancelButtonTitle:@"Ok"
-                                                  otherButtonTitles:nil];
-        [alertView show];
-        
-        
+    if (![xmppStream isDisconnected]) return NO;
+    NSString *jid = [ConnectionConfiguration JIDForAccount:account];
+    XMPPJID *identity = [XMPPJID jidWithString:jid];
+    if (!identity.user.length || !identity.domain.length || !secret.length || ![ConnectionConfiguration host].length) {
+        [self showConnectionError:@"请填写账号、密码，并在 Info.plist 配置 XMPPHost 和 XMPPDomain。"];
         return NO;
     }
-    
+    [LoginUser setUserName:identity.user]; [LoginUser setJid:identity.bare];
+    xmppStream.myJID = identity; xmppStream.hostName = [ConnectionConfiguration host];
+    xmppStream.hostPort = [ConnectionConfiguration port]; password = [secret copy];
+    NSError *error = nil;
+    if (![xmppStream connectWithTimeout:30 error:&error]) {
+        password = nil; [self showConnectionError:error.localizedDescription]; return NO;
+    }
     return YES;
 }
-
-
+- (void)showConnectionError:(NSString *)message {
+    UIViewController *presenter = self.window.rootViewController;
+    while (presenter.presentedViewController) presenter = presenter.presentedViewController;
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"连接失败" message:message preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:@"确定" style:UIAlertActionStyleDefault handler:nil]];
+    [presenter presentViewController:alert animated:YES completion:nil];
+}
 
 - (void)disconnect
 {
     [self goOffline];
     [xmppStream disconnect];
+    password = nil; isOpen = NO;
+    [LoginUser setUserName:nil]; [LoginUser setJid:nil];
 }
 
 - (void)xmppStreamDidConnect:(XMPPStream *)sender{
     
     isOpen = YES;
     NSError *error = nil;
-    //验证密码
-    NSString * jabberID = [NSString stringWithFormat:@"%@@%@",LoginUser.userName,HOSTNAME];
-    [self.xmppStream setMyJID:[XMPPJID jidWithString:jabberID]];
-    [[self xmppStream] authenticateWithPassword:password error:&error];
-    
+    if (![sender authenticateWithPassword:password error:&error]) {
+        password = nil; [self showConnectionError:error.localizedDescription]; [sender disconnect];
+    }
+
 }
 
 - (void)xmppStreamDidAuthenticate:(XMPPStream *)sender{
@@ -266,12 +260,19 @@
     [self goOnline];
     [xmppRoster activate:xmppStream];
     [xmppRoster addDelegate:self delegateQueue:dispatch_get_main_queue()];
-    [self loginSuccessfulCompleteBlock:{}];
+    password = nil;
+    [self loginSuccessfulCompleteBlock:nil];
     [xmppRoster fetchRoster];
 }
 - (void)xmppStream:(XMPPStream *)sender didNotAuthenticate:(NSXMLElement *)error{
-    UIAlertView * alert = [[UIAlertView alloc]initWithTitle:@"登陆失败" message:@"用户名密码错误" delegate: nil cancelButtonTitle:@"OK" otherButtonTitles:nil, nil];
-    [alert show];
+    password = nil;
+    [self showConnectionError:@"认证失败，请检查账号、密码和服务配置。 "];
+    [sender disconnect];
+}
+
+- (void)xmppStreamDidDisconnect:(XMPPStream *)sender withError:(NSError *)error {
+    password = nil; isOpen = NO;
+    if (error) [self showConnectionError:@"连接中断，请重新登录并检查服务器配置。"];
 }
 
 //接收好友状态
@@ -285,7 +286,7 @@
     }
     else{
     
-    NSLog(@"presence = %@", presence);
+    
         
         Friend * doctorFriend = [[Friend alloc]init];
         doctorFriend.first = NO;
@@ -299,7 +300,7 @@
     doctorFriend.name = [[presence from] user];
         doctorFriend.name = [NSString stringWithFormat:@"%@@%@",doctorFriend.name,HOSTNAME];
     
-    NSLog(@"在线好友为：%@",doctorFriend.name);
+    
     
     if (![doctorFriend.name isEqualToString:userId]) {
         

@@ -8,17 +8,20 @@
 
 #import "LoginUser.h"
 
+static NSString *userName;
+static NSString *jid;
+
 @implementation LoginUser
 +(NSString*) userName{
     return userName;
 }
 +(void) setUserName:(NSString*)user{
-    userName =user;
+    userName = [user copy];
 }
 +(NSString*) jid{
     return jid;
 }
 +(void)setJid:(NSString*)jjid{
-    jid = jjid;
+    jid = [jjid copy];
 }
 @end

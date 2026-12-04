@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		2AA5655C337C418B982C4EA0 = {isa = PBXBuildFile; fileRef = 6902AC7585304EF49C74BA03; };
 		6F41F59F1B9E746500BA6D31 /* FunctionType.m in Sources */ = {isa = PBXBuildFile; fileRef = 6F41F59E1B9E746500BA6D31 /* FunctionType.m */; };
 		6F41F5A11B9E757000BA6D31 /* yuyueguahao.png in Resources */ = {isa = PBXBuildFile; fileRef = 6F41F5A01B9E757000BA6D31 /* yuyueguahao.png */; };
 		6F41F5A31B9E758000BA6D31 /* yishengzixun.png in Resources */ = {isa = PBXBuildFile; fileRef = 6F41F5A21B9E758000BA6D31 /* yishengzixun.png */; };
@@ -281,6 +282,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		6902AC7585304EF49C74BA03 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Mobile Medical Treatment/ConnectionConfiguration.m"; sourceTree = SOURCE_ROOT; };
+		99C1836612814784B0D8FDF2 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Mobile Medical Treatment/ConnectionConfiguration.h"; sourceTree = SOURCE_ROOT; };
 		6F41F59D1B9E746500BA6D31 /* FunctionType.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = FunctionType.h; sourceTree = "<group>"; };
 		6F41F59E1B9E746500BA6D31 /* FunctionType.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FunctionType.m; sourceTree = "<group>"; };
 		6F41F5A01B9E757000BA6D31 /* yuyueguahao.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = yuyueguahao.png; sourceTree = "<group>"; };
@@ -758,6 +761,8 @@
 		6FBEEBE01B9BDFF400D5D258 = {
 			isa = PBXGroup;
 			children = (
+				6902AC7585304EF49C74BA03,
+				99C1836612814784B0D8FDF2,
 				D3FCBEB31BB67D1500AAEFC5 /* CoreData.framework */,
 				6FBEEBEB1B9BDFF400D5D258 /* Mobile Medical Treatment */,
 				6FBEEC051B9BDFF500D5D258 /* Mobile Medical TreatmentTests */,
@@ -2100,6 +2105,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2AA5655C337C418B982C4EA0,
 				D34ED03F1BAEA2FD00DE2B8A /* XMPPRoomOccupantCoreDataStorageObject.m in Sources */,
 				D34ED0491BAEA2FD00DE2B8A /* XMPPRoom.m in Sources */,
 				D34ED05D1BAEA2FD00DE2B8A /* XMPPMessage+XEP_0066.m in Sources */,

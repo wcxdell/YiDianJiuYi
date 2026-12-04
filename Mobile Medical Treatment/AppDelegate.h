@@ -42,8 +42,8 @@
 //typedef void (^UserListNewFriendsOnlineBlock)(NSString *aStr);
 //typedef void (^UserListFriendsWentOfflineBlock)(NSString *aStr);
 
-@property (strong, nonatomic) id<FriendsListDelegate> friendsListDelegate;
-@property (strong, nonatomic) id<MessageListDelegate> messageListDelegate;
+@property (weak, nonatomic) id<FriendsListDelegate> friendsListDelegate;
+@property (weak, nonatomic) id<MessageListDelegate> messageListDelegate;
 
 //@property(nonatomic,strong) UserListNewFriendsOnlineBlock userListNewFriendsOnlineBlock;
 //@property(nonatomic,strong) UserListFriendsWentOfflineBlock userListFriendsWentOfflineBlock;
@@ -67,6 +67,7 @@
 
 //是否连接
 -(BOOL)connect;
+- (BOOL)connectWithAccount:(NSString *)account password:(NSString *)secret;
 
 //断开连接
 -(void)disconnect;
